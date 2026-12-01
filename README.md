@@ -1,107 +1,101 @@
-# Kenya Children's Homes — Kelvin Loaf Bakery Revamp
+# Kenya Children’s Homes: Kelvin Loaf Bakery
 
-An online ordering system for **Kelvin Loaf Bakery**, an income-generating project of [Kenya Children's Homes (KCH)](https://kch.co.ke). Customers can browse the bakery's products and place orders online, and the bakery team manages production, scheduling and reports from a staff app. This was our group's redesign of the bakery's web presence.
+An online ordering system for **Kelvin Loaf Bakery**, an income-generating project of [Kenya Children’s Homes (KCH)](https://kch.co.ke). Customers browse the menu, create an account and place orders online. The bakery team runs orders, production, scheduling and reports from a staff app.
 
-<!-- [Landing page](docs/screenshots/landing.png)
-![Customer ordering](docs/screenshots/ordering.png)
-![Staff dashboard](docs/screenshots/staff-dashboard.png)
--->
+**Status: complete.** The customer app, staff app, PHP API, PostgreSQL database and email are all working. We tested the prototype with users before deployment, and they found the interface easy to understand and use. **Next:** deploy the system with the stakeholder (KCH), then run user testing again once it is live.
 
-## What's inside
+<!-- Add screenshots here -->
+![Bakery Landing page](assets/site/portfolio-01.jpg)
+Landing page: one clear action, “Order Online”.
 
-| App | Path | Purpose |
+![Customer's menu page](assets/site/portfolio-05.jpg)
+Menu with filters and honest “From Ksh” prices.
+
+![Product page](assets/site/portfolio-06.jpg)
+Ingredients and allergens appear before the customer orders.
+
+![Staff Dashboard](assets/site/portfolio-01.jpg)
+Staff dashboard. Each role sees only what it needs.
+
+## What’s inside
+
+| Part | Path | Purpose |
 |---|---|---|
 | Landing page | `Landing/` | Introduces the bakery, its products and contact details |
-| Customer app | `Bakery/` | Browse the catalogue, build an order and check out |
-| Staff app | `Staff/` | Run the bakery day to day, with role-based access |
+| Customer app | `Bakery/` | Menu, accounts, ordering and order history |
+| Staff app | `Staff/` | Day-to-day running of the bakery, with role-based access |
+| API | `PHP/` | PHP endpoints used by both apps |
+| Database | `schema.sql`, `migrations/` | PostgreSQL schema and changes |
 
 ## Features
 
 **Customers**
-- Product catalogue (breads, cakes, pastries) with sizes, flavours and allergen information
-- Custom cake ordering
-- Pickup or delivery, with a pickup time per product category
-- Order serial numbers (e.g. `KBK-20261004-0001`) and a request-to-cancel option
+- Menu of breads, cakes and pastries with sizes, flavours, ingredients and allergens
+- Custom cake ordering, with pickup or delivery
+- Accounts: register, verify your email, log in and reset your password
+- Order history, serial numbers and a request-to-cancel option
+- Emails for order confirmation with an invoice, order ready, and a feedback request
 
-**Bakery rules**
-- Minimum notice time per product, depending on order size
-- Opening hours, closed days and closed dates
-- Daily order capacity, so full days stop accepting orders
+**Bakery rules (stored in the database)**
+- Minimum notice time per product, depending on quantity
+- Opening days, closed weekdays and closed dates
+- Daily order capacity
 
 **Staff**
-- Three roles: **manager**, **supervisor** and **baker**
-- Order workflow: Received → Baking → Ready → Collected (or Delivered)
-- Production summary by day and category
-- Approve or reject cancellation requests
-- Notification bell for items that need attention
-- Manage products, mark items sold out or hidden, and edit scheduling rules
-- Manager-only reports with CSV export
-- Add and remove staff accounts, with permissions that depend on role
+- Three roles: manager, supervisor and baker
+- Order queue, status updates and cancellations
+- Menu management, including sold-out and hidden items
+- Scheduling rules and staff accounts
+- Reports
 
 ## Tech stack
 
-- Vanilla JavaScript (ES modules), HTML and CSS, with no framework
-- Browser `localStorage` as a shared data store (`shared/store.js`), so the customer and staff apps see the same data
-- Node.js built-in test runner
+- **Front end:** HTML, CSS and vanilla JavaScript (ES modules)
+- **Back end:** PHP
+- **Database:** PostgreSQL
+- **Email and PDFs:** PHPMailer and Dompdf, installed with Composer
+- **Tests:** Node.js built-in test runner
 
 ## Getting started
 
-**Requirements:** Node.js 18+ and any static file server.
+**Requirements:** PHP 8, PostgreSQL, Composer and Node.js 18+ (for tests).
 
-```bash
-git clone https://github.com/Paulkaiba/Kenya-childrens-home-revamp.git
-cd Kenya-childrens-home-revamp
+1. Clone the repository and install dependencies:
+   ```bash
+   git clone https://github.com/Paulkaiba/Kenya-childrens-home-revamp.git
+   cd Kenya-childrens-home-revamp
+   composer install
+   ```
+2. Create a PostgreSQL database named `kch_bakery`, then load `schema.sql` and the files in `migrations/`.
+3. Create `PHP/config/database.php` with your own database host, port, name, user and password. **Never commit this file.**
+4. Add your own SMTP details for email in the mail configuration. **Never commit passwords or app passwords.**
+5. From the project root, start the server:
+   ```bash
+   php -S localhost:8000
+   ```
+6. Open:
+   - Landing page: `http://localhost:8000/Landing/`
+   - Customer app: `http://localhost:8000/Bakery/index.html`
+   - Staff app: `http://localhost:8000/Staff/`
 
-# serve from the repo root, on port 5500, so both apps share localStorage
-npx serve -l 5500 .
-```
+The schema seeds three demo staff accounts: `amina` (manager), `supervisor` and `peter` (baker).
 
-Then open:
-- Landing page: `http://localhost:5500/Landing/`
-- Customer app: `http://localhost:5500/Bakery/`
-- Staff app: `http://localhost:5500/Staff/`
-
-**Demo staff logins** (prototype data only)
-
-| Role | Username | Password |
-|---|---|---|
-| Manager | `amina` | `manager123` |
-| Supervisor | `supervisor` | `super123` |
-| Baker | `peter` | `baker123` |
-
-## Running the tests
+## Tests
 
 ```bash
 npm test
 ```
 
-The suite covers ordering rules, scheduling and capacity, staff accounts and permissions, and reports.
+## Why there is no public demo
 
-## Project structure
-
-```
-Landing/   Public landing page
-Bakery/    Customer ordering app
-Staff/     Staff app (login and dashboard)
-shared/    Shared data store and data-shape docs (DATA_SHAPES.md)
-Styles/    Stylesheets for the customer and staff apps
-tests/     Unit tests
-```
-
-## Status and limitations
-
-**In development.** The apps currently run as a front-end prototype: data is stored in the browser and staff passwords are kept in plain text for demonstration only.
-
-Next steps:
-- [ ] Connect a database so orders, products and staff accounts are stored on a server
-- [ ] Hash staff passwords and add server-side authentication
-- [ ] Deploy the customer and staff apps
+The system sends data between the front end and a PHP and PostgreSQL back end, so it needs paid hosting. It will be deployed with the stakeholder.
 
 ## Team
 
-- **Paul Kaiba** — [@Paulkaiba](https://github.com/Paulkaiba)
-- **Nyaga Gacheru** — [@NyagaGacheru](https://github.com/NyagaGacheru)
-
+- **Paul Kaiba**: first wireframes and visual design, staff accounts, scheduling rules, product catalogue and the database connection · [@Paulkaiba](https://github.com/Paulkaiba)
+- **Nyaga Gacheru**: CSS styling and shared development · [@NyagaGacheru](https://github.com/NyagaGacheru)
+- **Emma Karanja**: Did usertesting and documentation of the whole project · [@emmakaranja757](https://github.com/emmakaranja757)
+- **Sabian Hassan**: Did collection of information in multiple ways and documentation of the whole project · [@sabianhassan](https://github.com/sabianhassan)
 ## License
 
 [MIT](LICENSE)
