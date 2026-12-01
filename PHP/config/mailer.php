@@ -15,7 +15,7 @@ class OrderMailer {
         $mail->Host       = 'smtp.gmail.com';     
         $mail->SMTPAuth   = true;
         $mail->Username   = 'paul.kaiba@strathmore.edu'; 
-        $mail->Password   = 'jrjx rzvw mlal vgkr';     
+        $mail->Password   = 'giuj tzaa imbr qlgd';     
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
         
